@@ -1,0 +1,12 @@
+const V = 'tma-e0b1914de1', LIST = ["./","./config.js","./manifest.webmanifest","./icons/icon-192.png","./assets/AdminApp-D-cP2MxB.js","./assets/Guide-XQfEJoqK.js","./assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2","./assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2","./assets/be-vietnam-pro-latin-800-normal-BpHZASpI.woff2","./assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2","./assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2","./assets/be-vietnam-pro-vietnamese-800-normal-D4LFh2W4.woff2","./assets/browser-CxZiGxsn.js","./assets/browser-u0lyU1Nm.js","./assets/index-CHYgGWh8.js","./assets/index-Csp2HY9j.css"]
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(LIST)).then(() => self.skipWaiting())))
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('tma-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())))
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(w => w[0] ? w[0].focus() : self.clients.openWindow('./#/diem-danh'))) })
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url)
+  if (r.method !== 'GET' || u.origin !== location.origin) return // dữ liệu và ảnh từ Supabase không bao giờ đi qua bộ nhớ đệm này
+  const net = () => fetch(r).then(x => { if (x.ok) { const c = x.clone(); e.waitUntil(caches.open(V).then(k => k.put(r, c))) } return x })
+  if (r.mode === 'navigate') return e.respondWith(fetch(r).catch(() => caches.match('./')))
+  if (u.pathname.endsWith('/config.js')) return e.respondWith(net().catch(() => caches.match(r)))
+  e.respondWith(caches.match(r).then(x => x || net()))
+})
